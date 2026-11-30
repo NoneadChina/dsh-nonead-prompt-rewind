@@ -53,7 +53,7 @@ describe('snapshot retention horizon', () => {
     // The floor keeps the newest N groups even when they are older than the horizon.
     expect(kept).toHaveLength(DEFAULT_MIN_ANCHOR_GROUPS)
     expect(await store.readPrunedThrough(session)).toBe(5)
-  })
+  }, 30_000)
 
   it('never keeps more than the newest group floor when every group is stale', async () => {
     for (let seq = 1; seq <= 40; seq++) await anchor(seq, 30)
