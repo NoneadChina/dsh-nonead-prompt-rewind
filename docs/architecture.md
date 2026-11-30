@@ -287,8 +287,8 @@ the plugin still rewinds by command — only the graphical surfaces degrade.
 - **Admission boundary.** `engines.node` is `>=24.9.0` and `engines.dsh` is
   `>=0.2.1-alpha.3 <0.3.1-0`; every `@deepseek-ai/dsh-*` peer uses the same range and is
   optional. A runtime outside the range is refused at load rather than admitted into unadapted
-  code. `devDependencies` pin `0.2.3-alpha.2`, the current alpha line, and
-  `npm run verify:compat` pins the tree to **every** claimed release in the range — all 17, one
+  code. `devDependencies` pin `0.2.3-alpha.3`, the current alpha line, and
+  `npm run verify:compat` pins the tree to **every** claimed release in the range — all 18, one
   at a time — rerunning each typecheck config plus the suite. The floor is `alpha.3` because the
   two earlier alphas predate the marker-aware token fold, so they stay recorded as unclaimed
   rather than declared ([per-release results](compat/versions.md)). Optional surfaces are read

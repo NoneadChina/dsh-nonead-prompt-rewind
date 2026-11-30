@@ -6,6 +6,32 @@ and the release steps are documented in
 
 <!-- Release notes for v0.15.0 and earlier live in the GitHub Releases. -->
 
+## [0.6.8] - 2026-11-30
+
+> 适配 DSH `>=0.2.1-alpha.3 <0.3.1-0`（内测版）
+
+### 兼容
+- **验证基线前进到 DSH `0.2.3-alpha.3`**（当前 `alpha` 线）：39 个 `@deepseek-ai/dsh-*` devDependency 全部钉到该版本，三个伴生包随之升到 cordis `4.2.0-alpha.2`、cosmokit `1.10.0-alpha.2`、schemastery `3.20.0-alpha.2`，对应 peer 范围改为 `^4.2.0-alpha.2` 与 `^3.20.0-alpha.2`。`engines.dsh` 与 21 个 `@deepseek-ai/dsh-*` peer 范围不动：`0.2.3-alpha.3` 本来就在 `>=0.2.1-alpha.3 <0.3.1-0` 内。
+- **加载路径上没有契约变化，两个 shim 原样保留**：`alpha.3` 与 `alpha.2` 之间，根上下文仍是 cordis 4.2 的 symbol 槽 `ctx[Context.root]`，`connection.rpc.handle` 仍从读取 Connection 的那个 context 解析 `webServer`，附件读取仍是双形态。因此「根上下文 symbol 优先 + 属性回退」与「在同时注入 `connection` 和 `webServer` 的 scope 上注册通道」都无需改动；`npm run check` 在 `alpha.3` 基线上一次通过（typecheck 三套、vitest 685 passed / 6 skipped、`verify:host`、`npm pack --dry-run`）。
+- **声明范围多纳入一个实测版本**：`verify:compat` 默认矩阵从 17 个可安装版本扩到 18 个（新增 `0.2.3-alpha.3`），每个版本单独钉依赖树跑三套类型检查与全量测试。`docs/compat/versions.md` 的逐版本表、`docs/compat/audit.md` 的基线段落与计数，以及 `docs/architecture.md`、`docs/release/release.md`、`README.md`、开发指南与路线图同步到新数字。
+
+### 修复
+- **快照水平线淘汰用例不再偶发超时**：`tests/snapshot-horizon.test.ts` 的「evicts groups older than the horizon and records the watermark」要写 35 组快照并对其中 5 组回拨 `utimes`，单跑约 0.7 秒、贴住 vitest 默认的 5 秒上限；整套并发执行时被资源争抢拖到 5.11 秒，报 `Test timed out in 5000ms`。现在按仓库里同类 IO 用例的既有口径（`tests/snapshot-bytes.test.ts` 的 1 MiB 往返用例）给它 30 秒预算，断言一条未改。
+
+---
+
+> DSH `>=0.2.1-alpha.3 <0.3.1-0` supported. Internal alpha.
+
+### Compatibility
+- **The verification baseline moves to DSH `0.2.3-alpha.3`** (the current `alpha` line): all 39 `@deepseek-ai/dsh-*` devDependencies are pinned to it, and the three companion packages move to cordis `4.2.0-alpha.2`, cosmokit `1.10.0-alpha.2` and schemastery `3.20.0-alpha.2`, with the matching peer ranges `^4.2.0-alpha.2` and `^3.20.0-alpha.2`. `engines.dsh` and the 21 `@deepseek-ai/dsh-*` peer ranges stay as they are: `0.2.3-alpha.3` was already inside `>=0.2.1-alpha.3 <0.3.1-0`.
+- **No contract change on the load path; both shims stay as written**: between `alpha.2` and `alpha.3` the root context is still the cordis 4.2 symbol slot `ctx[Context.root]`, `connection.rpc.handle` still resolves `webServer` from the context the Connection service is read from, and attachment reading still has two shapes. The symbol-first-with-property-fallback root read and the registration from a scope that injects `connection` and `webServer` therefore need no edit; `npm run check` passed on the `alpha.3` baseline on the first run (three typecheck configs, vitest 685 passed / 6 skipped, `verify:host`, `npm pack --dry-run`).
+- **The declared range gains one measured release**: the default `verify:compat` matrix grows from 17 installable versions to 18 (adding `0.2.3-alpha.3`), pinning each tree and running the three typecheck configs plus the full suite. The per-release table in `docs/compat/versions.md`, the baseline paragraph and counts in `docs/compat/audit.md`, plus `docs/architecture.md`, `docs/release/release.md`, `README.md`, the handbook and the roadmap now carry the new figures.
+
+### Fixes
+- **The horizon-eviction case no longer times out intermittently**: "evicts groups older than the horizon and records the watermark" in `tests/snapshot-horizon.test.ts` writes 35 snapshot groups and back-dates 5 of them with `utimes`, taking about 0.7 s on its own — right against the vitest default of 5 s. Under a whole-suite run resource contention stretched it to 5.11 s and it reported `Test timed out in 5000ms`. It now carries a 30 s budget, matching the house rule already used by the 1 MiB round-trip case in `tests/snapshot-bytes.test.ts`; no assertion changed.
+
+**Full Changelog**: https://github.com/NoneadChina/dsh-nonead-prompt-rewind/compare/v0.6.7...v0.6.8
+
 ## [0.6.7] - 2026-11-27
 
 > 适配 DSH `>=0.2.1-alpha.3 <0.3.1-0`（内测版）

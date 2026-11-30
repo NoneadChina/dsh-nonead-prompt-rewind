@@ -63,7 +63,7 @@ them at runtime, so the published tarball does not carry them.
   shim for a contract the host has already dropped. What it *does* keep is a
   verified floor: `engines.dsh` is a range (`>=0.2.1-alpha.3 <0.3.1-0`) and the
   default `npm run verify:compat` matrix runs **every** installable release inside
-  it — all 17, one tree at a time — rather than a sample (see
+  it — all 18, one tree at a time — rather than a sample (see
   `docs/compat/versions.md`). A shim is allowed only for a contract that is
   verified live in more than one released line — today two: the attachment read
   shape (`readAttachment(structured)` on 0.2.2, `readAttachment(id)` on 0.2.1)

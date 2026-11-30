@@ -33,7 +33,7 @@ so if they ever start passing.
 `0.2.1-alpha.1` is additionally the only build in the line that never published
 `@deepseek-ai/dsh-working-directory`, which `src/index.ts` imports as a type.
 
-## Claimed releases — all 17 verified
+## Claimed releases — all 18 verified
 
 | Release | Packages | Result | Notes |
 | --- | --- | --- | --- |
@@ -53,7 +53,8 @@ so if they ever start passing.
 | `0.2.2-rc.4` | complete | pass | |
 | `0.2.2-rc.5` | complete | pass | The `latest` and `next` dist-tags, and the version the desktop profile ships. |
 | `0.2.3-alpha.1` | complete | pass | |
-| `0.2.3-alpha.2` | complete | pass | Baseline (`devDependencies`); the `alpha` dist-tag. Two things moved: cordis `4.2` replaced the inherited `ctx.root` property with the symbol slot `ctx[Context.root]` (see the shim below), and the release added `dsh-brand`, `dsh-workspace`, `dsh-util-values` and `dsh-system-prompt` as peers of other packages — none is added to `devDependencies`, because nothing on the plugin's load path imports them and the suite resolves without them. |
+| `0.2.3-alpha.2` | complete | pass | Two things moved here: cordis `4.2` replaced the inherited `ctx.root` property with the symbol slot `ctx[Context.root]` (see the shim below), and the release added `dsh-brand`, `dsh-workspace`, `dsh-util-values` and `dsh-system-prompt` as peers of other packages — none is added to `devDependencies`, because nothing on the plugin's load path imports them and the suite resolves without them. |
+| `0.2.3-alpha.3` | complete | pass | Baseline (`devDependencies`); the `alpha` dist-tag. The companion packages roll to cordis `4.2.0-alpha.2`, cosmokit `1.10.0-alpha.2` and schemastery `3.20.0-alpha.2`, and the `@deepseek-ai/dsh-*` line moves to `alpha.3`; nothing on the plugin load path changes contract, so the suite and the host verification pass with no source edit. |
 
 A missing package is a fact about that release, not about the plugin's runtime
 contract: those packages are dev-only here (the plugin imports none of them at
@@ -89,7 +90,7 @@ that the plugin loads there.
 ## The 0.3.0 line: nothing to claim
 
 `npm view @deepseek-ai/dsh dist-tags` currently returns
-`latest = 0.2.2-rc.5`, `next = 0.2.2-rc.5`, `alpha = 0.2.3-alpha.2`. There is no
+`latest = 0.2.2-rc.5`, `next = 0.2.2-rc.5`, `alpha = 0.2.3-alpha.3`. There is no
 `0.3.x` release, so there is nothing to test against; `engines.dsh` stops below
 `0.3.1-0` so a future 0.3.0 host refuses the plugin instead of loading it
 half-compatible.

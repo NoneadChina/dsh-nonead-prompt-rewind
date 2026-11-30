@@ -11,7 +11,7 @@
  *
  * Usage: npm run verify:compat [-- version ...] [--all | --unclaimed]
  *   npm run verify:compat                  # every claimed release (the default)
- *   npm run verify:compat -- 0.2.3-alpha.2 # a single release
+ *   npm run verify:compat -- 0.2.3-alpha.3 # a single release
  *   npm run verify:compat -- --all         # claimed + the recorded unclaimed ones
  *   npm run verify:compat -- --unclaimed   # only the recorded unclaimed ones
  *
@@ -64,6 +64,7 @@ const CLAIMED_MATRIX = [
   '0.2.2-rc.5',
   '0.2.3-alpha.1',
   '0.2.3-alpha.2',
+  '0.2.3-alpha.3',
 ]
 
 /**
