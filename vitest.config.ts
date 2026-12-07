@@ -16,5 +16,11 @@ export default defineConfig({
   test: {
     include: ['tests/**/*.test.ts'],
     environment: 'node',
+    // Most suites drive real snapshot stores, journals and restores on disk.
+    // Under a full-suite run on a loaded machine the 5 s default is a flake
+    // source, not a signal: six different fs-heavy cases tripped it in two
+    // consecutive gate runs while passing standalone. 0.6.8 already gave the
+    // two heaviest cases an explicit 30 s budget; make that the floor.
+    testTimeout: 30_000,
   },
 })
