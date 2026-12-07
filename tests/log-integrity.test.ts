@@ -12,7 +12,8 @@
  */
 import { describe, expect, it } from 'vitest'
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import { Session, SessionId, type SessionEvent, type SessionSeq } from '@deepseek-ai/dsh-session'
+import { SessionId, type SessionEvent, type SessionSeq } from '@deepseek-ai/dsh-session'
+import { Session } from './session-core.ts'
 import { collectDialog, replayDialog } from '../src/index.ts'
 import { flattenShadowedSeqs } from '../src/archive.ts'
 import { planRewind, REWIND_MARKER_SOURCE } from '../src/rewind.ts'

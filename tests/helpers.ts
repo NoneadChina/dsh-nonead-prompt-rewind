@@ -8,7 +8,8 @@
  */
 import { ToolCallId, createAssistantMessage, createToolResultMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
 import type { AssistantMessage, UserMessage } from '@deepseek-ai/dsh-llm'
-import { Session, SessionId, type SessionSeq } from '@deepseek-ai/dsh-session'
+import { SessionId, type SessionSeq } from '@deepseek-ai/dsh-session'
+import { Session } from './session-core.ts'
 import { createVolatile } from '@deepseek-ai/cosmokit'
 import {
   CompactionId,

@@ -15,14 +15,14 @@
 >
 > **Declared range:** `engines.dsh: ">=0.2.1-alpha.3 <0.3.1-0"`, mirrored on all twenty-one
 > `@deepseek-ai/dsh-*` peer dependencies. **Verified baseline** (the targeted version):
-> `0.2.3-alpha.3`, the version every `@deepseek-ai/*` devDependency is pinned to (with cordis
-> `4.2.0-alpha.2`, cosmokit `1.10.0-alpha.2` and schemastery `3.20.0-alpha.2`). Release and
+> `0.2.3-alpha.4`, the version every `@deepseek-ai/*` devDependency is pinned to (with cordis
+> `4.2.0-alpha.3`, cosmokit `1.10.0-alpha.3` and schemastery `3.20.0-alpha.3`). Release and
 > DSH alignment policy: [`docs/release/release.md`](../release/release.md).
 >
 > **Compatibility stance: adapt forward, never drop a release the plugin actually passes.**
 > Moving the baseline forward does not narrow the declared range — every earlier `0.2.3`,
 > `0.2.2` and `0.2.1` build from `alpha.3` up stays admitted, and the default
-> `verify:compat` matrix runs all 18 of them rather than a sample. The floor is set by a
+> `verify:compat` matrix runs all 19 of them rather than a sample. The floor is set by a
 > measured ceiling, not by preference: `0.2.1-alpha.1` and `alpha.2` predate the marker-aware
 > token fold, so a rewind there would publish a smaller figure than the user spent.
 > Forward adaptation and old-line support are one mechanism, not two: the new rules this plugin
@@ -56,16 +56,19 @@ it, DSH reads no other range and admits the plugin only while the runtime satisf
 is why the two are kept identical. A runtime outside the declared range is refused at load
 rather than admitted into unadapted code. The declaration is not the verification record, and
 here the two agree exactly: `npm run verify:compat` runs **every** installable release inside
-the range — 18 of them — and all pass at their own pinned tree.
+the range — 19 of them — and all pass at their own pinned tree.
 
-- **All 18 claimed releases verified.** `0.2.1-alpha.3` … `0.2.1-rc.5` (8), `0.2.2-alpha.2` …
-  `0.2.2-rc.5` (7), `0.2.3-alpha.1` … `0.2.3-alpha.3` (3). Per-release results, package
+- **All 19 claimed releases verified.** `0.2.1-alpha.3` … `0.2.1-rc.5` (8), `0.2.2-alpha.2` …
+  `0.2.2-rc.5` (7), `0.2.3-alpha.1` … `0.2.3-alpha.4` (4). Per-release results, package
   absences and notes: [versions.md](versions.md).
-- **`0.2.3-alpha.3` — verified baseline.** Every `@deepseek-ai/*` devDependency is pinned to
-  this version (cordis `4.2.0-alpha.2`, cosmokit `1.10.0-alpha.2`, schemastery
-  `3.20.0-alpha.2`), and `npm run check` runs against it. Every invariant below is asserted at
-  this baseline. It is also the only build that needed both shims (root-context access and
-  attachment read), so a new contract is found here first.
+- **`0.2.3-alpha.4` — verified baseline.** Every `@deepseek-ai/*` devDependency is pinned to
+  this version (cordis `4.2.0-alpha.3`, cosmokit `1.10.0-alpha.3`, schemastery
+  `3.20.0-alpha.3`), and `npm run check` runs against it. Every invariant below is asserted at
+  this baseline. This release moved the `Session` implementation out of
+  `@deepseek-ai/dsh-session` into `@deepseek-ai/dsh-session-store` over the new
+  `@deepseek-ai/dsh-session-data` package (the old package keeps the interface and pure
+  helpers), so the suite constructs sessions through `tests/session-core.ts`, which picks
+  `Session.create` or `Session.fromData` from the installed tree.
 - **`0.2.1-alpha.1` / `0.2.1-alpha.2` — installable, recorded unclaimed.** They predate the
   marker-aware token fold (`stateVersion 6`, joined in `alpha.3`), so a rewind there reports
   the cut surface's smaller figure (`12` where the pre-cut log says `48` in the `compat-gaps`

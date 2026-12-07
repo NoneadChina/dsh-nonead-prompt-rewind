@@ -23,7 +23,8 @@
 import { describe, expect, it } from 'vitest'
 import { createDeveloperMessage, type ToolSchema } from '@deepseek-ai/dsh-llm'
 import { projectToolUpdates } from '@deepseek-ai/dsh-llm'
-import { Session, SessionId, type SessionSeq } from '@deepseek-ai/dsh-session'
+import { SessionId, type SessionSeq } from '@deepseek-ai/dsh-session'
+import { Session } from './session-core.ts'
 // Type-only: pulls the `tool-registry` MessageSourceMap entry the agent loop
 // uses for its tool-change developer messages.
 import type {} from '@deepseek-ai/dsh-tools'

@@ -18,7 +18,8 @@
  */
 import { describe, expect, it } from 'vitest'
 import { CompactionId } from '@deepseek-ai/dsh-compaction'
-import { Session, SessionId, type SessionEvent, type SessionSeq } from '@deepseek-ai/dsh-session'
+import { SessionId, type SessionEvent, type SessionSeq } from '@deepseek-ai/dsh-session'
+import { Session } from './session-core.ts'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'

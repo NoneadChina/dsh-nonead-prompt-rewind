@@ -13,7 +13,8 @@
  * consumer path, and a probe failure surfaces a compatibility gap.
  */
 import { ToolCallId } from '@deepseek-ai/dsh-llm'
-import { Session, SessionId } from '@deepseek-ai/dsh-session'
+import { SessionId } from '@deepseek-ai/dsh-session'
+import { Session } from './session-core.ts'
 import { appendToolTurn, appendTurn, applyRewind, newMeter, simulateCompaction } from './helpers.ts'
 
 export type ScenarioOp =

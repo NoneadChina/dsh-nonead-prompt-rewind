@@ -6,6 +6,28 @@ and the release steps are documented in
 
 <!-- Release notes for v0.15.0 and earlier live in the GitHub Releases. -->
 
+## [0.6.9] - 2026-12-07
+
+> 适配 DSH `>=0.2.1-alpha.3 <0.3.1-0`（内测版）
+
+### 其他变更
+- **验证基线前进到 DSH `0.2.3-alpha.4`**（当前 `alpha` 线）：39 个 `@deepseek-ai/dsh-*` devDependency 全部钉到该版本，三个伴生包随之升到 cordis `4.2.0-alpha.3`、cosmokit `1.10.0-alpha.3`、schemastery `3.20.0-alpha.3`，对应 peer 范围改为 `^4.2.0-alpha.3` 与 `^3.20.0-alpha.3`。同时新增 `@deepseek-ai/dsh-session-data` 与 `@deepseek-ai/dsh-session-store` 两个 `alpha.4` devDependency，它们只在测试里用。`engines.dsh` 与 21 个 `@deepseek-ai/dsh-*` peer 范围不动：`0.2.3-alpha.4` 本来就在 `>=0.2.1-alpha.3 <0.3.1-0` 内。
+- **宿主把 `Session` 实现拆到了新包，插件的运行路径不受影响**：`alpha.4` 把会话实现从 `@deepseek-ai/dsh-session` 移到 `@deepseek-ai/dsh-session-store`（架在新包 `@deepseek-ai/dsh-session-data` 之上），旧包只保留接口与纯函数；`Session.create` 变成 `Session.fromData`（喂一个 `ArraySessionData` 日志），`foldSurface` 同迁。插件只通过接口读会话（`snapshotEvents()` / `eventAt()` 等读接口仍然保留），构造会话只是测试的事。测试改为经 `tests/session-core.ts` 按安装树二选一：`Session.create` 存在时走旧路径，否则从 `dsh-session-store` 取 `Session.fromData`、用 `dsh-session-data` 的 `ArraySessionData` 组装日志。13 个测试文件只改这一处导入来源，断言一条未改。
+- **声明范围多纳入一个实测版本**：`verify:compat` 默认矩阵从 18 个可安装版本扩到 19 个（新增 `0.2.3-alpha.4`），每个版本单独钉依赖树跑三套类型检查与全量测试。`docs/compat/versions.md` 的逐版本表、`docs/compat/audit.md` 的基线段落与计数，以及 `docs/architecture.md`、`docs/release/release.md`、`README.md`、开发指南与路线图同步到新数字。
+- **整套测试的默认超时从 5 秒提到 30 秒**：多数用例要真实驱动磁盘上的快照库、journal 与恢复流程；整套并发跑在负载高的机器上时，5 秒默认预算会先被 IO 抢满，而不是暴露断言问题 —— 两次连续门禁里共有 6 个不同的落盘重用例因此超时，单跑则全部通过。0.6.8 已给最重的两条各 30 秒预算，现在把它作为 `vitest.config.ts` 的默认下限；断言一条未改。
+
+---
+
+> DSH `>=0.2.1-alpha.3 <0.3.1-0` supported. Internal alpha.
+
+### Chores
+- **The verification baseline moves to DSH `0.2.3-alpha.4`** (the current `alpha` line): all 39 `@deepseek-ai/dsh-*` devDependencies are pinned to it, and the three companion packages move to cordis `4.2.0-alpha.3`, cosmokit `1.10.0-alpha.3` and schemastery `3.20.0-alpha.3`, with the matching peer ranges `^4.2.0-alpha.3` and `^3.20.0-alpha.3`. Two `alpha.4` devDependencies join them — `@deepseek-ai/dsh-session-data` and `@deepseek-ai/dsh-session-store` — and only the tests use them. `engines.dsh` and the 21 `@deepseek-ai/dsh-*` peer ranges stay as they are: `0.2.3-alpha.4` was already inside `>=0.2.1-alpha.3 <0.3.1-0`.
+- **The host split the `Session` implementation into new packages; the plugin's runtime path is unaffected**: `alpha.4` moves the session implementation out of `@deepseek-ai/dsh-session` into `@deepseek-ai/dsh-session-store`, layered over the new `@deepseek-ai/dsh-session-data` package, and leaves the old package with the interface and pure helpers — `Session.create` becomes `Session.fromData` over an `ArraySessionData` log, and `foldSurface` moves with it. The plugin reads sessions through the interface only (`snapshotEvents()` / `eventAt()` and the other read members are still there); constructing a session is a test concern. The suite now goes through `tests/session-core.ts`, which uses `Session.create` when the installed tree has it and otherwise takes `Session.fromData` from `dsh-session-store` with the log assembled by `ArraySessionData` from `dsh-session-data`. Thirteen test files change only where that constructor is imported; no assertion changed.
+- **The declared range gains one measured release**: the default `verify:compat` matrix grows from 18 installable versions to 19 (adding `0.2.3-alpha.4`), pinning each tree and running the three typecheck configs plus the full suite. The per-release table in `docs/compat/versions.md`, the baseline paragraph and counts in `docs/compat/audit.md`, plus `docs/architecture.md`, `docs/release/release.md`, `README.md`, the handbook and the roadmap now carry the new figures.
+- **The suite's default per-test budget goes from 5 s to 30 s**: most cases drive a real snapshot store, journals and restores on disk, and under a full concurrent run on a loaded machine the 5 s default is spent on IO before an assertion can fail — six different fs-heavy cases tripped it across two consecutive gate runs while all of them passed standalone. 0.6.8 gave the two heaviest cases an explicit 30 s budget; that is now the floor in `vitest.config.ts`, and no assertion changed.
+
+**Full Changelog**: https://github.com/NoneadChina/dsh-nonead-prompt-rewind/compare/v0.6.8...v0.6.9
+
 ## [0.6.8] - 2026-11-30
 
 > 适配 DSH `>=0.2.1-alpha.3 <0.3.1-0`（内测版）

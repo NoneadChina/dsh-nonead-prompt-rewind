@@ -17,14 +17,14 @@
 | 存储上限 | 单文件 8 MiB（自动首见扫描 1 MiB）、每会话 100 个消息组、每工作区 10 条历史 | `src/snapshot.ts`、`src/snapshot-policy.ts`、`src/history.ts` |
 | 测试规模 | 52 个 `*.test.ts`；`verify-host` 编号组 `1`…`17`（含 `4b`–`4l`、`8b`–`8c`、`12b`）、137 个 `check(...)` | `tests/`、`scripts/verify-host.mjs` |
 | 全检命令 | `npm run check`（typecheck + build + test + verify:host + pack --dry-run） | `package.json` |
-| 验证基线 | devDependencies 钉 `0.2.3-alpha.3` | `package.json`、[compat/audit](compat/audit.md) |
+| 验证基线 | devDependencies 钉 `0.2.3-alpha.4` | `package.json`、[compat/audit](compat/audit.md) |
 | 发布自动化 | **缺失**：仓库没有 `.github/workflows/` | 仓库根目录 |
 | 文档 | README 中英 + AGENTS + SECURITY + docs/ 17 篇 Markdown；相对链接为手动维护 | `docs/README.md` |
 
 ### 已知缺口
 
 1. **没有 CI，发布全靠手动**：仓库没有 `.github/workflows/`；[release/release.md](release/release.md) 已如实写明"手动发布、Trusted Publisher 未配置"，因此每次发布都依赖本地 `npm run check` 与人工步骤。`node scripts/changelog-extract.mjs v0.6.2` 当前已通过（0.5.1 时代那次 `Full Changelog` 行校验失败已修好并写进模板）。
-2. **验证口径**：[compat/audit.md](compat/audit.md) 的 `Version scope` 已写明"验证基线 = `0.2.3-alpha.3`、声明范围内 18 个版本逐个实测通过、`0.2.1-alpha.1`/`alpha.2` 记录为 unclaimed"；仍需在每次基线前进或范围变化时同步该段、本文 §1 与 [compat/versions.md](compat/versions.md) 的数字。
+2. **验证口径**：[compat/audit.md](compat/audit.md) 的 `Version scope` 已写明"验证基线 = `0.2.3-alpha.4`、声明范围内 19 个版本逐个实测通过、`0.2.1-alpha.1`/`alpha.2` 记录为 unclaimed"；仍需在每次基线前进或范围变化时同步该段、本文 §1 与 [compat/versions.md](compat/versions.md) 的数字。
 3. **界面语言只有 8 种且译文为 AI 生成**；新增语言目前需要同时改两份字典 + 一个 `locale/*.json`，没有生成器或校验清单。
 4. **性能与体验的已知点**：长会话/大仓库下的边界复查要对每个 tracked 路径 `stat`；设置页历史列表无虚拟化；回填等待窗口 20 秒；已回退轮次在右侧导航里仍留"未加载"刻度（README 已知问题）。
 5. **文档与事实容易漂移**：模块表、命令清单、语言数、测试数、上限值在 README / AGENTS / docs 多处手写，没有链接/事实一致性检查（`verify:host` 只验宿主行为；原先唯一的配图校验已随预览图下线一并移除）。
@@ -67,7 +67,7 @@
 
 **验收标准**
 
-- `compat/audit.md` 的 Targeted version 段落补两句：验证基线 = `0.2.3-alpha.3`；0.2.1 线的可用性由 `scripts/probe-caps.mjs` 与 `caps` RPC 在运行时判定，不是逐版本验证。
+- `compat/audit.md` 的 Targeted version 段落补两句：验证基线 = `0.2.3-alpha.4`；0.2.1 线的可用性由 `scripts/probe-caps.mjs` 与 `caps` RPC 在运行时判定，不是逐版本验证。
 - 同时说明 `engines.dsh` 自 DSH 0.2.1-alpha.4 起是唯一准入判据、peer 范围是给旧宿主的兜底。
 - 本文 §1 与 [开发指南](DEVELOPMENT-GUIDE.zh.md) §1.4 的表述与之一致。
 

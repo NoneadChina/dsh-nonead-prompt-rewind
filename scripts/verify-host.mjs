@@ -43,7 +43,7 @@ import { Context } from '@deepseek-ai/cordis'
 import { CommandId } from '@deepseek-ai/dsh-commands'
 import { FileSystem, FsTargetKey, FsVersion } from '@deepseek-ai/dsh-fs'
 import { createAssistantMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import { Session, SessionId, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
+import { SessionId, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
 import { TokenMeter } from '@deepseek-ai/dsh-token-meter'
 import { planProjectionDefinition as planProjection } from '@deepseek-ai/dsh-plan-mode'
 import { BasicCompactionEngine } from '@deepseek-ai/dsh-compaction-basic'
@@ -57,6 +57,28 @@ import { apply as applyRewind, Config } from '../lib/index.js'
 import { createVolatile, updateVolatile } from '@deepseek-ai/cosmokit'
 
 const aborted = () => new AbortController().signal
+
+/*
+ * Session construction is version-adaptive for the same reason
+ * `tests/session-core.ts` is: DSH `0.2.3-alpha.4` moved the implementation from
+ * `@deepseek-ai/dsh-session` into `@deepseek-ai/dsh-session-store` (over the new
+ * `@deepseek-ai/dsh-session-data` package). The store/data specifiers are
+ * computed so a pre-alpha.4 tree, which does not install those packages, still
+ * resolves this module.
+ */
+const dshSession = await import('@deepseek-ai/dsh-session')
+const createSession = typeof dshSession.Session?.create === 'function'
+  ? dshSession.Session.create
+  : await (async () => {
+      const storeName = ['@deepseek-ai', 'dsh-session-store'].join('/')
+      const dataName = ['@deepseek-ai', 'dsh-session-data'].join('/')
+      const store = await import(storeName)
+      const data = await import(dataName)
+      return (id, seed, header, inheritedEventCount, projections) => store.Session.fromData(
+        new data.ArraySessionData(dshSession.checkSessionLog(id, header, seed, inheritedEventCount, 'snapshot')),
+        { mode: 'create', projections },
+      )
+    })()
 
 /** Fold rc.1 plan-mode projection over the log: whether plan mode is active. */
 function foldPlanMode(events) {
@@ -165,7 +187,7 @@ const user = text => createUserMessage({ content: [{ type: 'text', text }], sour
 const assistant = text => createAssistantMessage({ content: [{ type: 'text', text }], source: { provider: 'test', model: 'test' } })
 
 function buildSession(id, cwd, extra = {}) {
-  const session = Session.create(SessionId(id), undefined,
+  const session = createSession(SessionId(id), undefined,
     cwd !== undefined
       ? { version: SESSION_FORMAT_VERSION, id: SessionId(id), createdAt: Date.now(), cwd, isSeeded: false, ...extra }
       : undefined)
@@ -220,7 +242,7 @@ function makeAgent(id, session, status = 'idle', inbox = makeInbox()) {
  * `/compact` transaction.
  */
 function buildFramedSession(id, turns = 2) {
-  const session = Session.create(SessionId(id))
+  const session = createSession(SessionId(id))
   for (let turn = 1; turn <= turns; turn++) {
     session.append('turn/start', { turn })
     session.append('step/start', { turn, step: 1 })
@@ -1094,7 +1116,7 @@ check('log stays append-only (5 events: 4 + user/message marker)', paramSession.
   let resumeOk = true
   let framesOk = hasNoDanglingFrames(events)
   try { newMeter().measure(cs) } catch { meterOk = false }
-  try { Session.create(cs.id, cs.snapshotEvents()) } catch { resumeOk = false }
+  try { createSession(cs.id, cs.snapshotEvents()) } catch { resumeOk = false }
   check('token-meter replays rewind+compact log', meterOk, '')
   check('resume preflight replays rewind+compact log', resumeOk, '')
   check('no dangling step/turn frames after rewind+compact', framesOk, '')
@@ -1113,7 +1135,7 @@ check('log stays append-only (5 events: 4 + user/message marker)', paramSession.
   const starts = cs.snapshotEvents().filter(e => e.type === 'compaction/start').length
   check('no compaction transaction on the no-op path', starts === 0, `starts=${starts}`)
   let ok = true
-  try { newMeter().measure(cs); Session.create(cs.id, cs.snapshotEvents()) } catch { ok = false }
+  try { newMeter().measure(cs); createSession(cs.id, cs.snapshotEvents()) } catch { ok = false }
   check('no-op path stays replayable', ok, '')
 }
 
@@ -1137,7 +1159,7 @@ check('log stays append-only (5 events: 4 + user/message marker)', paramSession.
   const pairs = cs.snapshotEvents().filter(e => e.type === 'compaction/start').length === cs.snapshotEvents().filter(e => e.type === 'compaction/end').length
   check('compaction bookkeeping stays balanced (stress)', pairs, '')
   let ok = true
-  try { newMeter().measure(cs); Session.create(cs.id, cs.snapshotEvents()) } catch { ok = false }
+  try { newMeter().measure(cs); createSession(cs.id, cs.snapshotEvents()) } catch { ok = false }
   check('rewind+turn+compact log replays (meter + resume)', ok, '')
   check('no dangling step/turn frames (stress)', hasNoDanglingFrames(cs.snapshotEvents()), '')
 }
