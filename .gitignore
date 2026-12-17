@@ -40,3 +40,6 @@ Thumbs.db
 
 # Ad-hoc exports of a folded conversation (one-off recovery, not project source)
 rewind-recovered-*.md
+
+# Local tool downloads (gh zip etc.), not project source
+.tools/
