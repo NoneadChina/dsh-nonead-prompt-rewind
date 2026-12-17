@@ -6,6 +6,22 @@ and the release steps are documented in
 
 <!-- Release notes for v0.15.0 and earlier live in the GitHub Releases. -->
 
+## [0.6.10] - 2026-12-17
+
+> 适配 DSH `>=0.2.1-alpha.3 <0.3.1-0`（内测版）
+
+### 其他变更
+- **版本号推进到 0.6.10**：0.6.9 已在 npm 发布，`npm publish` 报 `You cannot publish over the previously published versions: 0.6.9`；本版代码与 0.6.9 完全一致，仅修复无法发布的问题。
+
+---
+
+> DSH `>=0.2.1-alpha.3 <0.3.1-0` supported. Internal alpha.
+
+### Chores
+- **Version bumped to 0.6.10**: 0.6.9 is already published on npm, so `npm publish` fails with `You cannot publish over the previously published versions: 0.6.9`. This release is identical to 0.6.9 in code and only unblocks publishing.
+
+**Full Changelog**: https://github.com/NoneadChina/dsh-nonead-prompt-rewind/compare/v0.6.9...v0.6.10
+
 ## [0.6.9] - 2026-12-07
 
 > 适配 DSH `>=0.2.1-alpha.3 <0.3.1-0`（内测版）
