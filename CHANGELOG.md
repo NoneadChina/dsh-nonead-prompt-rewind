@@ -6,6 +6,28 @@ and the release steps are documented in
 
 <!-- Release notes for v0.15.0 and earlier live in the GitHub Releases. -->
 
+## [0.6.11] - 2026-12-24
+
+> 适配 DSH `>=0.2.1-alpha.3 <0.4.1-0`（内测版）
+
+### 其他变更
+- **验证基线从 DSH `0.2.3-alpha.4` 前进到 `0.4.0-alpha.1`**：39 个 `@deepseek-ai/dsh-*` devDependency 全部钉到 `0.4.0-alpha.1`，三个伴生包随之升到 cordis `4.2.1`、cosmokit `1.10.1`、schemastery `3.20.1`，对应 peer 范围改为 `^4.2.1` 与 `^3.20.1`。`dsh-agent@0.4.0-alpha.1` 新增传递依赖 `@deepseek-ai/dsh-brand`——dev-only，不在插件加载路径上，不进清单。
+- **0.3.0 线的会话契约适配**：从 `0.3.0-alpha.1` 起，投影状态 cell 移到 `SessionDataService` 上（`sessionProjections.checkpoint` 被移除）。插件的运行路径不构造会话、不读投影行，因此只改测试与宿主验证：测试会话工厂改为版本自适应（旧线用 `Session.create`，`0.2.3-alpha.4` 起用 `Session.fromData` + `ArraySessionData`，`0.3.0-alpha.1` 起配内存 `SessionDataService` 与 `SessionStore` 并用 `getStates()` 重建 checkpoint 行），`verify:host` 使用同一服务并给内存会话一个 no-op `sessions.flush`（修复 `/compact` 的持久化检查）；`snapshot-horizon` 测试改为在 store 上配置 `retentionDays: 0`，消除 1 秒自动 prune 防抖与循环的竞态。
+- **声明范围封顶上移一个 minor**：`engines.dsh` 与 21 个 `@deepseek-ai/dsh-*` peer 范围从 `>=0.2.1-alpha.3 <0.3.1-0` 改为 `>=0.2.1-alpha.3 <0.4.1-0`，跨 0.2.1.x / 0.3.0.x / 0.4.0.x 三条线。`0.4.0-alpha.1` 在插件加载路径上没有新契约变化（根上下文 symbol 槽、`connection.rpc.handle` 的 webServer 解析、附件读取双形态与快照接口均未变），`src/` 零改动。
+- **声明范围多纳入七个实测版本**：`verify:compat` 默认矩阵从 19 个可安装版本扩到 26 个（新增 `0.3.0-alpha.1`、`0.3.0-rc.1` 至 `rc.5`、`0.4.0-alpha.1`），每个版本单独钉依赖树跑三套类型检查与全量测试，全部通过；`tests/package-layout.test.ts` 的封顶断言改为解析仓库 `CLAIMED_MATRIX` 的最高 minor 并校验「封顶须严格高于每个已声明版本」，在逐版本钉树的矩阵里与仓库树上统一成立；`docs/compat/versions.md`、`docs/compat/audit.md` 及 README、AGENTS、架构、release、开发指南与路线图同步到新数字与基线。
+
+---
+
+> DSH `>=0.2.1-alpha.3 <0.4.1-0` supported. Internal alpha.
+
+### Chores
+- **The verification baseline moves from DSH `0.2.3-alpha.4` to `0.4.0-alpha.1`**: all 39 `@deepseek-ai/dsh-*` devDependencies are pinned to it, and the three companion packages move to cordis `4.2.1`, cosmokit `1.10.1` and schemastery `3.20.1`, with the matching peer ranges `^4.2.1` and `^3.20.1`. `dsh-agent@0.4.0-alpha.1` adds a transitive dependency `@deepseek-ai/dsh-brand` — dev-only, off the plugin's load path, not listed.
+- **Session contract adaptation for the 0.3.0 line**: from `0.3.0-alpha.1` the projection state cells move onto `SessionDataService` and `sessionProjections.checkpoint` is removed. The plugin's runtime path neither constructs sessions nor reads projection rows, so only tests and host verification change: the test session factory becomes version-adaptive (legacy `Session.create`; `Session.fromData` over `ArraySessionData` from `0.2.3-alpha.4`; an in-memory `SessionDataService` with `SessionStore` and `getStates()` from `0.3.0-alpha.1`), `verify:host` uses the same service and gives in-memory sessions a no-op `sessions.flush` (fixing the `/compact` persistence check), and the `snapshot-horizon` test configures `retentionDays: 0` on the store to remove the race with the 1 s auto-prune debounce.
+- **The declared range's ceiling moves up one minor**: `engines.dsh` and the 21 `@deepseek-ai/dsh-*` peer ranges go from `>=0.2.1-alpha.3 <0.3.1-0` to `>=0.2.1-alpha.3 <0.4.1-0`, spanning the 0.2.1.x / 0.3.0.x / 0.4.0.x lines. `0.4.0-alpha.1` brings no new contract changes on the plugin's load path (the root-context symbol slot, `connection.rpc.handle`'s webServer resolution, the attachment read shapes and the snapshot interfaces are all unchanged), and `src/` is untouched.
+- **The declared range gains seven measured releases**: the default `verify:compat` matrix grows from 19 installable versions to 26 (adding `0.3.0-alpha.1`, `0.3.0-rc.1` through `rc.5`, and `0.4.0-alpha.1`), pinning each tree and running the three typecheck configs plus the full suite; all pass. The ceiling assertion in `tests/package-layout.test.ts` now parses the repository's `CLAIMED_MATRIX` for its highest minor and verifies the ceiling is strictly above every claimed release, holding uniformly on the pinned matrix trees and the repository tree; `docs/compat/versions.md`, `docs/compat/audit.md` and the README, AGENTS, architecture, release, handbook and roadmap carry the new figures and baseline.
+
+**Full Changelog**: https://github.com/NoneadChina/dsh-nonead-prompt-rewind/compare/v0.6.10...v0.6.11
+
 ## [0.6.10] - 2026-12-17
 
 > 适配 DSH `>=0.2.1-alpha.3 <0.3.1-0`（内测版）

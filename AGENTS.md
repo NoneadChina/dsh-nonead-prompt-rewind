@@ -61,19 +61,22 @@ them at runtime, so the published tarball does not carry them.
 - Every change must pass `npm run check` before it is committed.
 - DSH compatibility is iteration-driven in the sense that `main` never carries a
   shim for a contract the host has already dropped. What it *does* keep is a
-  verified floor: `engines.dsh` is a range (`>=0.2.1-alpha.3 <0.3.1-0`) and the
+  verified floor: `engines.dsh` is a range (`>=0.2.1-alpha.3 <0.4.1-0`) and the
   default `npm run verify:compat` matrix runs **every** installable release inside
-  it — all 19, one tree at a time — rather than a sample (see
+  it — all 26, one tree at a time — rather than a sample (see
   `docs/compat/versions.md`). A shim is allowed only for a contract that is
-  verified live in more than one released line — today two: the attachment read
+  verified live in more than one released line — today three: the attachment read
   shape (`readAttachment(structured)` on 0.2.2, `readAttachment(id)` on 0.2.1)
   and the test-only session constructor (`Session.create` through
   `0.2.3-alpha.3`, `Session.fromData` over `ArraySessionData` from
-  `0.2.3-alpha.4`). Unreleased lines are never claimed: the 0.2.0 line and
+  `0.2.3-alpha.4`, and from `0.3.0-alpha.1` an `ArraySessionData` bound to a
+  `SessionDataService`), plus the test-only checkpoint read
+  (`sessionProjections.checkpoint` through `0.2.3-alpha.4`, `getStates()` on
+  `0.3.0-alpha.1`). Unreleased lines are never claimed: the 0.2.0 line and
   the two `0.2.1` alphas before `alpha.3` predate the marker-aware token fold, so
   a rewind there would under-report token spend; they stay recorded as unclaimed
-  (`npm run verify:compat -- --unclaimed`) instead of declared, and no 0.3.x
-  release exists yet.
+  (`npm run verify:compat -- --unclaimed`) instead of declared. The 0.3.0 line
+  (`0.3.0-alpha.1`, `rc.1` … `rc.5`) and `0.4.0-alpha.1` are claimed and verified.
 
 ## Further reading
 - Interfaces / compatibility: `docs/harness-reference.md`, `docs/compat/audit.md`

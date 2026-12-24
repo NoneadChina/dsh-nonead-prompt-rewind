@@ -61,9 +61,9 @@
 | 包名 / 版本 | `dsh-nonead-prompt-rewind` `0.6.7` | [package.json](../package.json) |
 | 许可 | MIT | [LICENSE](../LICENSE) |
 | Node | `>=24.9.0` | `engines.node` |
-| DSH | `>=0.2.1-alpha.3 <0.3.1-0` | `engines.dsh`（自 DSH 0.2.1-alpha.4 起是唯一准入判据） |
-| 验证基线 | devDependencies 全部钉 `0.2.3-alpha.4` | [package.json](../package.json)；记录在 [compat/audit](compat/audit.md) 的 Targeted version |
-| 兼容口径 | 声明范围是**经 `verify:compat` 验证的地板**，不是保留旧契约的承诺：默认矩阵跑声明范围内**全部 19 个可安装版本**（`0.2.1-alpha.3`…`rc.5`、`0.2.2-alpha.2`…`rc.5`、`0.2.3-alpha.1`…`alpha.4`），逐个钉版本通过三套 typecheck + 全量测试。下限之所以是 `0.2.1-alpha.3`：`alpha.1`/`alpha.2` 可安装但缺 marker-aware token fold（`stateVersion 6`），回退后 token 统计回落到截断面（`12` 而非 `48`），插件无法从外部修正，故不声明，改以 `--unclaimed` 保留实测记录；`0.2.0` 线同理且缺 `dsh-error`/`dsh-working-directory`；`0.3.x` 尚未发布，`engines.dsh` 在 `0.3.1-0` 处封顶 | [compat/versions](compat/versions.md) |
+| DSH | `>=0.2.1-alpha.3 <0.4.1-0` | `engines.dsh`（自 DSH 0.2.1-alpha.4 起是唯一准入判据） |
+| 验证基线 | devDependencies 全部钉 `0.4.0-alpha.1` | [package.json](../package.json)；记录在 [compat/audit](compat/audit.md) 的 Targeted version |
+| 兼容口径 | 声明范围是**经 `verify:compat` 验证的地板**，不是保留旧契约的承诺：默认矩阵跑声明范围内**全部 26 个可安装版本**（`0.2.1-alpha.3`…`rc.5`、`0.2.2-alpha.2`…`rc.5`、`0.2.3-alpha.1`…`alpha.4`、`0.3.0-alpha.1` 与 `rc.1`…`rc.5`、`0.4.0-alpha.1`），逐个钉版本通过三套 typecheck + 全量测试。下限之所以是 `0.2.1-alpha.3`：`alpha.1`/`alpha.2` 可安装但缺 marker-aware token fold（`stateVersion 6`），回退后 token 统计回落到截断面（`12` 而非 `48`），插件无法从外部修正，故不声明，改以 `--unclaimed` 保留实测记录；`0.2.0` 线同理且缺 `dsh-error`/`dsh-working-directory`；`engines.dsh` 在 `0.4.1-0` 处封顶，0.3.0 线与 0.4.0 线已纳入声明 | [compat/versions](compat/versions.md) |
 | 仓库自动化 | **没有** `.github/workflows/` | 仓库根目录实况；见 PLAN 待办 |
 | 界面语言 | 8：`en` `zh` `ja` `es` `fr` `de` `ru` `pt` | `HOST_DICTS` / `CLIENT_DICTS` |
 | 测试规模 | `tests/` 下 53 个 `*.test.ts` | 目录实况 |
@@ -824,7 +824,7 @@ npm run typecheck
 - `files` 是 allowlist：`lib`、`cordis.patch.yml`、`docs/DETAIL.md`、`docs/DETAIL.zh.md`、`SECURITY.md`、`locale/*.json`、`assets/icon.svg`。
   两张详情页正文（DETAIL / DETAIL.zh）是纯文字，不再携带配图，因此也没有配图校验脚本。
 - 仓库专用文档**不进包**：`docs`（目录级）、`assets/screenshots`、`CHANGELOG.md`。本指南与 PLAN 也不在发布内容里。
-- `tests/package-layout.test.ts` 守护：清单、exports 目标存在、host bundle 的 import 只能 `@deepseek-ai/*` 或 `node:`、devDependencies 无本机路径、`engines.node`、以及 `engines.dsh` 与 peer tuple 的边界必须匹配（窄界 `<nextminor>.0-0` 或宽界 `<nextminor>.1-0`）。
+- `tests/package-layout.test.ts` 守护：清单、exports 目标存在、host bundle 的 import 只能 `@deepseek-ai/*` 或 `node:`、devDependencies 无本机路径、`engines.node`、以及 `engines.dsh` 与 peer tuple 的边界必须匹配（地板 = peer tuple；封顶可取地板下一直到 `CLAIMED_MATRIX` 最高 minor（仓库内即验证基线所在 minor）的任一 `<minor>.0-0` 或 `<minor>.1-0`，且须严格高于矩阵内每个已声明版本）。
 - `@deepseek-ai/*` 全部 external：tarball 不携带它们，由宿主解析。
 
 ---

@@ -67,6 +67,8 @@ const aborted = () => new AbortController().signal
  * resolves this module.
  */
 const dshSession = await import('@deepseek-ai/dsh-session')
+const ctx = new Context()
+let hasSessionStore = false
 const createSession = typeof dshSession.Session?.create === 'function'
   ? dshSession.Session.create
   : await (async () => {
@@ -74,8 +76,46 @@ const createSession = typeof dshSession.Session?.create === 'function'
       const dataName = ['@deepseek-ai', 'dsh-session-data'].join('/')
       const store = await import(storeName)
       const data = await import(dataName)
+      // `0.3.0-alpha.1` binds projection state cells to a SessionDataService:
+      // an ArraySessionData must carry the service whose registry the
+      // projection units register on. The shared context mounts the store so
+      // the `toolUpdates` / `requestHeader` / `requestContext` state
+      // definitions exist for sessions that read them.
+      let service
+      if (typeof data.SessionDataService === 'function') {
+        class MemorySessionDataService extends data.SessionDataService {
+          createData(header, options) {
+            return Promise.resolve().then(() =>
+              new data.ArraySessionData(
+                dshSession.checkSessionLog(header.id, header, options.seed, options.inheritedEventCount, 'snapshot'),
+                this,
+              ))
+          }
+
+          open(id) {
+            return Promise.reject(new Error(`no stored session "${id}"`))
+          }
+        }
+        service = new MemorySessionDataService(ctx)
+        if (store.SessionStore !== undefined) {
+          // The store registers the `toolUpdates` / `requestHeader` /
+          // `requestContext` state definitions on the service. Its `flush`
+          // needs a session entered through `enter()`, which these bare
+          // in-memory sessions never are; the harness has no persistence to
+          // checkpoint, so a no-op flush keeps /compact's durability hook
+          // satisfied exactly like the fake `sessions` service it replaces.
+          if (store.SessionStore.prototype?.flush) {
+            store.SessionStore.prototype.flush = async () => false
+          }
+          await ctx.plugin(store.SessionStore)
+          hasSessionStore = true
+        }
+      }
       return (id, seed, header, inheritedEventCount, projections) => store.Session.fromData(
-        new data.ArraySessionData(dshSession.checkSessionLog(id, header, seed, inheritedEventCount, 'snapshot')),
+        new data.ArraySessionData(
+          dshSession.checkSessionLog(id, header, seed, inheritedEventCount, 'snapshot'),
+          service,
+        ),
         { mode: 'create', projections },
       )
     })()
@@ -275,7 +315,6 @@ function hasNoDanglingFrames(events) {
 const session = buildSession('verify-host')
 const agent = makeAgent(session.id, session)
 
-const ctx = new Context()
 // The Loader entry id the plugin reads. A bundled row is mounted under an
 // `include:` scope, so the real id carries that prefix — the configuration key
 // the settings service addresses is the bare profile row id.
@@ -314,7 +353,7 @@ ctx.provide('webServer', {
 // The entry-write port the plugin's cleanup store addresses; the policy itself
 // resolves through the config the plugin is mounted with.
 ctx.provide('settings', fakeSettings)
-ctx.provide('sessions', { flush: async () => {} })
+if (!hasSessionStore) ctx.provide('sessions', { flush: async () => {} })
 // The real token-meter service, activated so its asynchronous projection
 // registrations settle before the manual `/compact` path, and a real
 // compaction backend whose ONLY hook is a stubbed summarize() — the manual

@@ -141,29 +141,54 @@ describe('package layout', () => {
     expect(pkg.engines?.node).toBe('>=24.9.0')
   })
 
-  it('declares the adapted DSH range on the peer tuple', () => {
+  it('declares the adapted DSH range on the peer tuple', async () => {
     // release.md: since DSH 0.2.1-alpha.4 `engines.dsh` is the sole admission
     // criterion, so it declares the whole range — the floor on the peer tuple
     // plus an exclusive upper bound. The floor is read from the manifest so the
     // assertion survives a DSH line change.
     //
-    // The declared range deliberately spans TWO lines (0.2.1.x through 0.3.0.x):
-    // the host capability probe (§8.3 of docs/DEVELOPMENT-GUIDE.zh.md) decides
-    // what works per version, so the exclusive bound may be either the next
-    // minor's `.0-0` or its `.1-0` (which includes that minor's whole patch line).
+    // The declared range deliberately spans THREE lines (0.2.1.x through
+    // 0.4.0.x): the host capability probe (§8.3 of docs/DEVELOPMENT-GUIDE.zh.md)
+    // decides what works per version, so the exclusive bound may name any minor
+    // from the floor's next one through the highest minor the matrix claims, in
+    // either `.0-0` (excludes that minor) or `.1-0` (includes its whole patch
+    // line) form, and must strictly exceed every claimed release. The bound is
+    // checked against the matrix, not the pinned devDependencies, because
+    // verify:compat rewrites those per release while this manifest rule must
+    // hold on every pinned tree.
     const tuples = Object.entries(pkg.peerDependencies ?? {})
       .filter(([name]) => name.startsWith('@deepseek-ai/dsh-'))
       .map(([, peerRange]) => /\d+\.\d+\.\d+/.exec(peerRange)?.[0])
     expect(new Set(tuples).size, 'every dsh peer must name one tuple').toBe(1)
     const tuple = tuples[0]
-    const [major, minor] = (tuple ?? '').split('.')
-    const narrowCeiling = major === '0' ? `0.${Number(minor) + 1}.0-0` : `${Number(major) + 1}.0.0-0`
-    const wideCeiling = major === '0' ? `0.${Number(minor) + 1}.1-0` : `${Number(major) + 1}.1.0-0`
+    const [floorMajor, floorMinor] = (tuple ?? '').split('.')
+    const script = await readFile(join(root, 'scripts/verify-compat.mjs'), 'utf8')
+    const matrixBlock = /const CLAIMED_MATRIX = \[([\s\S]*?)\]/.exec(script)?.[1] ?? ''
+    const matrix = [...matrixBlock.matchAll(/'([0-9][^']*)'/g)].map((match) => match[1]!)
+    expect(matrix.length, 'CLAIMED_MATRIX must name at least one release').toBeGreaterThan(0)
+    const claimedMax = Math.max(...matrix.map((version) => Number(version.split('.')[1])))
+    const ceilings: string[] = []
+    for (let minor = Number(floorMinor) + 1; minor <= claimedMax; minor += 1) {
+      const head = floorMajor === '0' ? '0' : String(Number(floorMajor) + 1)
+      ceilings.push(`${head}.${minor}.0-0`, `${head}.${minor}.1-0`)
+    }
     const declared = pkg.engines?.dsh
     const parsed = /^>=(\d+\.\d+\.\d+)(?:-[0-9A-Za-z.-]+)? <(\d+\.\d+\.\d+-0)$/.exec(declared ?? '')
     expect(parsed, `engines.dsh must bound the peer tuple, found ${String(declared)}`).not.toBeNull()
     expect(parsed?.[1]).toBe(tuple)
-    expect([narrowCeiling, wideCeiling]).toContain(parsed?.[2])
+    expect(ceilings, `the ceiling must span the floor's next minor through the matrix's highest line, found ${String(parsed?.[2])}`).toContain(parsed?.[2])
+    const bound = /^>=(\d+\.\d+\.\d+)(?:-[0-9A-Za-z.-]+)? <(\d+)\.(\d+)\.(\d+)-0$/.exec(declared ?? '')
+    for (const version of matrix) {
+      const v = /^(\d+)\.(\d+)\.(\d+)/.exec(version)
+      expect(v, `matrix entry must be a version: ${version}`).not.toBeNull()
+      const admits = bound !== null && (
+        Number(bound[2]) > Number(v![1])
+        || (Number(bound[2]) === Number(v![1])
+          && (Number(bound[3]) > Number(v![2])
+            || (Number(bound[3]) === Number(v![2]) && Number(bound[4]) > Number(v![3]))))
+      )
+      expect(admits, `engines.dsh ${String(declared)} must admit claimed release ${version}`).toBe(true)
+    }
   })
 
   it('anchors the verified matrix to the declared floor', async () => {

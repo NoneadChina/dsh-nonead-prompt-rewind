@@ -94,6 +94,16 @@ describe('snapshot retention horizon', () => {
   })
 
   it('disables the horizon when the configured window is zero', async () => {
+    // The commit path auto-prunes with the store's configured horizon once per
+    // PRUNE_INTERVAL_MS (1 s). With the default 7-day window, a 35-anchor loop
+    // that crosses that boundary loses its stale groups mid-loop and the final
+    // count depends on how fast the disk is. Configure the window to zero on
+    // the store itself so the horizon is disabled on both paths.
+    store = new SnapshotStore(root, {
+      retentionDays: 0,
+      maxSessionBytes: 0,
+      maxTotalBytes: 0,
+    })
     for (let seq = 1; seq <= 35; seq++) await anchor(seq, 30)
     await store.prune(session, 100, { horizonDays: 0 })
 

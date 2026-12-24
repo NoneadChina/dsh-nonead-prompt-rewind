@@ -11,20 +11,20 @@
 | 版本 | `0.6.7` | [package.json](../package.json) |
 | 定位 | 同窗口就地回退对话 + 写前快照还原工作区文件 | [README](../README.md) |
 | 包形态 | 双面插件（host `lib/index.js` + client `lib/client.js`），一个 bundle row | `cordis.patch.yml`、`package.json` |
-| 运行环境 | Node `>=24.9.0`，DSH `>=0.2.1-alpha.3 <0.3.1-0` | `engines` |
+| 运行环境 | Node `>=24.9.0`，DSH `>=0.2.1-alpha.3 <0.4.1-0` | `engines` |
 | 能力面 | 4 个命令、7 个 RPC 端点、4 个 UI 槽位、8 种界面语言 | `src/index.ts`、`src/client/index.ts` |
 | 交互 | 单阶段确认（无模式选择），对话与文件同时回退 | `src/client/confirm.ts`、`src/index.ts` |
 | 存储上限 | 单文件 8 MiB（自动首见扫描 1 MiB）、每会话 100 个消息组、每工作区 10 条历史 | `src/snapshot.ts`、`src/snapshot-policy.ts`、`src/history.ts` |
 | 测试规模 | 52 个 `*.test.ts`；`verify-host` 编号组 `1`…`17`（含 `4b`–`4l`、`8b`–`8c`、`12b`）、137 个 `check(...)` | `tests/`、`scripts/verify-host.mjs` |
 | 全检命令 | `npm run check`（typecheck + build + test + verify:host + pack --dry-run） | `package.json` |
-| 验证基线 | devDependencies 钉 `0.2.3-alpha.4` | `package.json`、[compat/audit](compat/audit.md) |
+| 验证基线 | devDependencies 钉 `0.4.0-alpha.1` | `package.json`、[compat/audit](compat/audit.md) |
 | 发布自动化 | **缺失**：仓库没有 `.github/workflows/` | 仓库根目录 |
 | 文档 | README 中英 + AGENTS + SECURITY + docs/ 17 篇 Markdown；相对链接为手动维护 | `docs/README.md` |
 
 ### 已知缺口
 
 1. **没有 CI，发布全靠手动**：仓库没有 `.github/workflows/`；[release/release.md](release/release.md) 已如实写明"手动发布、Trusted Publisher 未配置"，因此每次发布都依赖本地 `npm run check` 与人工步骤。`node scripts/changelog-extract.mjs v0.6.2` 当前已通过（0.5.1 时代那次 `Full Changelog` 行校验失败已修好并写进模板）。
-2. **验证口径**：[compat/audit.md](compat/audit.md) 的 `Version scope` 已写明"验证基线 = `0.2.3-alpha.4`、声明范围内 19 个版本逐个实测通过、`0.2.1-alpha.1`/`alpha.2` 记录为 unclaimed"；仍需在每次基线前进或范围变化时同步该段、本文 §1 与 [compat/versions.md](compat/versions.md) 的数字。
+2. **验证口径**：[compat/audit.md](compat/audit.md) 的 `Version scope` 已写明"验证基线 = `0.4.0-alpha.1`、声明范围内 26 个版本逐个实测通过、`0.2.1-alpha.1`/`alpha.2` 记录为 unclaimed"；仍需在每次基线前进或范围变化时同步该段、本文 §1 与 [compat/versions.md](compat/versions.md) 的数字。
 3. **界面语言只有 8 种且译文为 AI 生成**；新增语言目前需要同时改两份字典 + 一个 `locale/*.json`，没有生成器或校验清单。
 4. **性能与体验的已知点**：长会话/大仓库下的边界复查要对每个 tracked 路径 `stat`；设置页历史列表无虚拟化；回填等待窗口 20 秒；已回退轮次在右侧导航里仍留"未加载"刻度（README 已知问题）。
 5. **文档与事实容易漂移**：模块表、命令清单、语言数、测试数、上限值在 README / AGENTS / docs 多处手写，没有链接/事实一致性检查（`verify:host` 只验宿主行为；原先唯一的配图校验已随预览图下线一并移除）。
@@ -49,17 +49,13 @@
 
 **第一步**：在仓库根建 `.github/workflows/ci.yml`，内容为 `actions/checkout@v4` + `actions/setup-node@v4`（`node-version: 24`）+ `npm ci` + `npm run check`；先只做 CI，不碰发布，跑通一次 PR 再继续。
 
-### 2.2 0.3.0 线适配预案
+### 2.2 0.3.0 / 0.4.0 线已适配（后续新版本沿用）
 
-**目标**：DSH 0.3.x 一旦发布，能在一次会话内给出"能不能声明、缺什么"的结论，而不是等用户装上后才发现。
+**现状**：0.3.0 线六个版本（`0.3.0-alpha.1`、`0.3.0-rc.1`…`0.3.0-rc.5`）与 `0.4.0-alpha.1` 已加入 `CLAIMED_MATRIX`，各自钉依赖树通过三套 typecheck + 全量测试；基线已到 `0.4.0-alpha.1`（伴生包不变：cordis `4.2.1`、cosmokit `1.10.1`、schemastery `3.20.1`）。`engines.dsh` 与 21 个 peer 范围的封顶随之前进到 `>=0.2.1-alpha.3 <0.4.1-0`，覆盖 0.2.1 / 0.2.2 / 0.2.3 / 0.3.0 / 0.4.0 五条线。
 
-**验收标准**
+**已落的适配**：`0.3.0-alpha.1` 把投影 state cell 移到 `SessionDataService` 上（`ArraySessionData` 必须绑定持有注册单元的服务，`sessionProjections.checkpoint` 被移除）。插件运行路径不构造会话、不读投影行，因此只改测试与宿主验证：`tests/session-core.ts` 增加内存 `SessionDataService` + `SessionStore`（注册 `toolUpdates` / `requestHeader` / `requestContext` 状态定义），checkpoint 行改由 `getStates()` 重建；`scripts/verify-host.mjs` 使用同一服务，并给从未 `enter()` 进真实 store 的内存会话一个 no-op `sessions.flush`（否则 `/compact` 的持久化检查失败）。`rc.2` 首轮唯一失败是既有 `snapshot-horizon` 防抖竞态（35 个 anchor 循环跨过 1s 的提交路径自动 prune），测试改为在 store 上配置 `retentionDays: 0`，重测通过。
 
-- `npm view @deepseek-ai/dsh dist-tags` 出现 0.3.0 系列后，`npm run verify:compat -- <首个 tag>` 的失败项逐条落到 [compat/audit.md](compat/audit.md) 的不变量表（哪条 `I` 失败在哪条新契约上）。
-- 每个失败的契约二选一：改插件适配新写法，或在新旧两代都可用时加 shim；shim 必须两代都实测通过，并写进 [compat/versions.md](compat/versions.md) 的 Compatibility shims。
-- 全部 claimed 版本（含 0.3.0）通过后，放宽 `engines.dsh` 上界与 21 个 `@deepseek-ai/dsh-*` peer 范围，并把新版本加入 `scripts/verify-compat.mjs` 的 `CLAIMED_MATRIX`（默认矩阵即全量，不另设抽样）。
-
-**第一步**：`npm view @deepseek-ai/dsh dist-tags --json`，确认 0.3.0 首个可安装 tag 与其伴生包（cordis / cosmokit / schemastery）版本。
+**后续步骤**（新 tag 出现时）：`npm view @deepseek-ai/dsh dist-tags --json` 查新版本与伴生包版 → `npm run verify:compat -- <tag>` → 失败项逐条落到 [compat/audit.md](compat/audit.md) 不变量表 → 改契约或加两代都实测通过的 shim → 把版本加入 `CLAIMED_MATRIX` 与 [compat/versions.md](compat/versions.md) 表，再同步基线数字。
 
 ### 2.3 在 compat/audit 写明验证基线
 
@@ -67,7 +63,7 @@
 
 **验收标准**
 
-- `compat/audit.md` 的 Targeted version 段落补两句：验证基线 = `0.2.3-alpha.4`；0.2.1 线的可用性由 `scripts/probe-caps.mjs` 与 `caps` RPC 在运行时判定，不是逐版本验证。
+- `compat/audit.md` 的 Targeted version 段落补两句：验证基线 = `0.4.0-alpha.1`；0.2.1 线的可用性由 `scripts/probe-caps.mjs` 与 `caps` RPC 在运行时判定，不是逐版本验证。
 - 同时说明 `engines.dsh` 自 DSH 0.2.1-alpha.4 起是唯一准入判据、peer 范围是给旧宿主的兜底。
 - 本文 §1 与 [开发指南](DEVELOPMENT-GUIDE.zh.md) §1.4 的表述与之一致。
 
