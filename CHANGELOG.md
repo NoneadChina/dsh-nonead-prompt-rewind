@@ -6,6 +6,26 @@ and the release steps are documented in
 
 <!-- Release notes for v0.15.0 and earlier live in the GitHub Releases. -->
 
+## [0.7.0] - 2026-12-27
+
+> 适配 DSH `>=0.2.1-alpha.3 <0.5.0-0`（内测版）
+
+### 其他变更
+- **验证基线从 DSH `0.4.0-alpha.1` 前进到 `0.4.0-rc.1`**：40 个 `@deepseek-ai/dsh-*` devDependency 全部钉到 `0.4.0-rc.1`（新增 `@deepseek-ai/dsh-client-commands`——`0.4.0-alpha.2` 起命令 UI 类型拆到该包，`dsh-client-ui-commands/client` 从它 re-export `CommandDecoration`/`SelectOption` 等却不声明依赖），三个伴生包随之升到 cordis `4.3.0`、cosmokit `1.11.0`、schemastery `3.21.0`，对应 peer 范围改为 `^4.3.0` 与 `^3.21.0`。新钉的包是纯类型依赖，构建期擦除，不进运行时清单。
+- **声明范围封顶上移一个 minor**：`engines.dsh` 与 21 个 `@deepseek-ai/dsh-*` peer 范围从 `>=0.2.1-alpha.3 <0.4.1-0` 改为 `>=0.2.1-alpha.3 <0.5.0-0`，跨 0.2.1.x / 0.3.0.x / 0.4.0.x 三条线。`0.4.0-alpha.2` 至 `0.4.0-rc.1` 在插件加载路径上没有新的运行时契约变化（`alpha.2` 的类型拆分是纯类型层面的），`src/` 零改动。
+- **声明范围多纳入三个实测版本**：`verify:compat` 默认矩阵从 26 个可安装版本扩到 29 个（新增 `0.4.0-alpha.2`、`0.4.0-alpha.3`、`0.4.0-rc.1`），每个版本单独钉依赖树跑三套类型检查与全量测试，全部通过；`tests/package-layout.test.ts` 的封顶断言随矩阵最高 minor 自动前移（`0.5.0-0` 作为预留封顶仍须严格高于每个已声明版本）；`docs/compat/versions.md`、`docs/compat/audit.md` 及 README、AGENTS、架构、release、开发指南与路线图同步到新数字与基线。
+
+---
+
+> DSH `>=0.2.1-alpha.3 <0.5.0-0` supported. Internal alpha.
+
+### Chores
+- **The verification baseline moves from DSH `0.4.0-alpha.1` to `0.4.0-rc.1`**: all 40 `@deepseek-ai/dsh-*` devDependencies are pinned to it — including the newly listed `@deepseek-ai/dsh-client-commands`, which the `0.4.0-alpha.2` command-UI type split moved `CommandDecoration` / `SelectOption` etc. into (`dsh-client-ui-commands/client` re-exports them without declaring the dependency; the pin is types-only and erased at build time) — and the three companion packages move to cordis `4.3.0`, cosmokit `1.11.0` and schemastery `3.21.0`, with the matching peer ranges `^4.3.0` and `^3.21.0`.
+- **The declared range's ceiling moves up one minor**: `engines.dsh` and the 21 `@deepseek-ai/dsh-*` peer ranges go from `>=0.2.1-alpha.3 <0.4.1-0` to `>=0.2.1-alpha.3 <0.5.0-0`, spanning the 0.2.1.x / 0.3.0.x / 0.4.0.x lines. The `0.4.0-alpha.2` … `0.4.0-rc.1` releases bring no new runtime contract changes on the plugin's load path (the `alpha.2` type split is types-only), and `src/` is untouched.
+- **The declared range gains three measured releases**: the default `verify:compat` matrix grows from 26 installable versions to 29 (adding `0.4.0-alpha.2`, `0.4.0-alpha.3`, `0.4.0-rc.1`), pinning each tree and running the three typecheck configs plus the full suite; all pass. The ceiling assertion in `tests/package-layout.test.ts` follows the matrix's highest minor automatically (`0.5.0-0` as the reserved ceiling must stay strictly above every claimed release); `docs/compat/versions.md`, `docs/compat/audit.md` and the README, AGENTS, architecture, release, handbook and roadmap carry the new figures and baseline.
+
+**Full Changelog**: https://github.com/NoneadChina/dsh-nonead-prompt-rewind/compare/v0.6.11...v0.7.0
+
 ## [0.6.11] - 2026-12-24
 
 > 适配 DSH `>=0.2.1-alpha.3 <0.4.1-0`（内测版）
@@ -437,4 +457,3 @@ This release summarizes the main changes since `v0.5.5`.
 - **适配 DSH `0.2.2-alpha.2`。** 最低 Node.js 提升到 24.9；0.19.1 继续支持 0.2.1 线。 @SiriLee
 
 ---
-

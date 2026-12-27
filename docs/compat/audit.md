@@ -13,16 +13,16 @@
 > [Deliberate semantics](#deliberate-semantics-no-entry-kept) names it. Upstream references use
 > symbols and file names, never line numbers: line numbers rot.
 >
-> **Declared range:** `engines.dsh: ">=0.2.1-alpha.3 <0.4.1-0"`, mirrored on all twenty-one
+> **Declared range:** `engines.dsh: ">=0.2.1-alpha.3 <0.5.0-0"`, mirrored on all twenty-one
 > `@deepseek-ai/dsh-*` peer dependencies. **Verified baseline** (the targeted version):
-> `0.4.0-alpha.1`, the version every `@deepseek-ai/*` devDependency is pinned to (with cordis
-> `4.2.1`, cosmokit `1.10.1` and schemastery `3.20.1`). Release and
+> `0.4.0-rc.1`, the version every `@deepseek-ai/*` devDependency is pinned to (with cordis
+> `4.3.0`, cosmokit `1.11.0` and schemastery `3.21.0`). Release and
 > DSH alignment policy: [`docs/release/release.md`](../release/release.md).
 >
 > **Compatibility stance: adapt forward, never drop a release the plugin actually passes.**
 > Moving the baseline forward does not narrow the declared range — every earlier `0.3.0`,
 > `0.2.3`, `0.2.2` and `0.2.1` build from `alpha.3` up stays admitted, and the default
-> `verify:compat` matrix runs all 26 of them rather than a sample. The floor is set by a
+> `verify:compat` matrix runs all 29 of them rather than a sample. The floor is set by a
 > measured ceiling, not by preference: `0.2.1-alpha.1` and `alpha.2` predate the marker-aware
 > token fold, so a rewind there would publish a smaller figure than the user spent.
 > Forward adaptation and old-line support are one mechanism, not two: the new rules this plugin
@@ -56,14 +56,15 @@ it, DSH reads no other range and admits the plugin only while the runtime satisf
 is why the two are kept identical. A runtime outside the declared range is refused at load
 rather than admitted into unadapted code. The declaration is not the verification record, and
 here the two agree exactly: `npm run verify:compat` runs **every** installable release inside
-the range — 26 of them — and all pass at their own pinned tree.
+the range — 29 of them — and all pass at their own pinned tree.
 
-- **All 26 claimed releases verified.** `0.2.1-alpha.3` … `0.2.1-rc.5` (8), `0.2.2-alpha.2` …
+- **All 29 claimed releases verified.** `0.2.1-alpha.3` … `0.2.1-rc.5` (8), `0.2.2-alpha.2` …
   `0.2.2-rc.5` (7), `0.2.3-alpha.1` … `0.2.3-alpha.4` (4), `0.3.0-alpha.1`,
-  `0.3.0-rc.1` … `0.3.0-rc.5` (6), and `0.4.0-alpha.1` (1). Per-release results, package absences and notes:
+  `0.3.0-rc.1` … `0.3.0-rc.5` (6), and the `0.4.0` line `0.4.0-alpha.1` … `alpha.3`,
+  `0.4.0-rc.1` (4). Per-release results, package absences and notes:
   [versions.md](versions.md).
-- **`0.4.0-alpha.1` — verified baseline.** Every `@deepseek-ai/*` devDependency is pinned to
-  this version (cordis `4.2.1`, cosmokit `1.10.1`, schemastery `3.20.1`), and
+- **`0.4.0-rc.1` — verified baseline.** Every `@deepseek-ai/*` devDependency is pinned to
+  this version (cordis `4.3.0`, cosmokit `1.11.0`, schemastery `3.21.0`), and
   `npm run check` runs against it. Every invariant below is asserted at this baseline.
   `0.2.3-alpha.4` had moved the `Session` implementation out of `@deepseek-ai/dsh-session`
   into `@deepseek-ai/dsh-session-store` over `@deepseek-ai/dsh-session-data` (the old
@@ -85,10 +86,14 @@ the range — 26 of them — and all pass at their own pinned tree.
   `SessionDataService`-bound projection state (above); the plugin's runtime code is
   unaffected and the host harness gained a no-op `sessions.flush` for its never-entered
   in-memory sessions.
-- **`0.4.0` line — claimed (`0.4.0-alpha.1`).** The `alpha` dist-tag installs, typechecks and
-  passes at its own pinned tree. `dsh-agent` gains a transitive `dsh-brand` dependency
-  (dev-only; the plugin's load path imports neither), and no runtime contract changes
-  beyond the projection-state adaptation above.
+- **`0.4.0` line — claimed (`0.4.0-alpha.1` … `alpha.3`, `0.4.0-rc.1`).** All four install,
+  typecheck and pass at their own pinned trees; `0.4.0-rc.1` carries the `next` dist-tag.
+  `dsh-agent` gains a transitive `dsh-brand` dependency (dev-only; the plugin's load path
+  imports neither). At `0.4.0-alpha.2` the command-UI types split into a new
+  `@deepseek-ai/dsh-client-commands` package: `dsh-client-ui-commands/client` re-exports
+  `CommandDecoration` / `SelectOption` etc. from it and declares no dependency on it, so
+  the plugin pins it as a devDependency — types-only, erased at build time. No runtime
+  contract change beyond the projection-state adaptation above.
 
 ## Seams at the verified baseline
 
@@ -197,7 +202,7 @@ through `settings.describe({ redactSecrets: true })` and degrades to English on 
 ### U8 — peer ranges are not enforced at runtime
 
 A nearer physical copy wins over a higher peer declaration, and a peer range is not a resolver
-filter, so the `@deepseek-ai/schemastery` peer floor (`^3.18.6-alpha.1`) is the real
+ filter, so the `@deepseek-ai/schemastery` peer floor (`^3.21.0`) is the real
 availability guarantee for the config schema: an older shadowing copy fails the top-level
 `Config` evaluation before the plugin loads. **Stance:** keep the floor; never treat the range
 as enforcement.

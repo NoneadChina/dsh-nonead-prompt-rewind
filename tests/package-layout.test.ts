@@ -152,7 +152,10 @@ describe('package layout', () => {
     // decides what works per version, so the exclusive bound may name any minor
     // from the floor's next one through the highest minor the matrix claims, in
     // either `.0-0` (excludes that minor) or `.1-0` (includes its whole patch
-    // line) form, and must strictly exceed every claimed release. The bound is
+    // line) form, or one minor above the highest claimed minor in `.0-0` form
+    // only — a ceiling that admits the whole claimed line's patch series and
+    // reserves the next line without claiming any of its releases — and must
+    // strictly exceed every claimed release. The bound is
     // checked against the matrix, not the pinned devDependencies, because
     // verify:compat rewrites those per release while this manifest rule must
     // hold on every pinned tree.
@@ -167,16 +170,20 @@ describe('package layout', () => {
     const matrix = [...matrixBlock.matchAll(/'([0-9][^']*)'/g)].map((match) => match[1]!)
     expect(matrix.length, 'CLAIMED_MATRIX must name at least one release').toBeGreaterThan(0)
     const claimedMax = Math.max(...matrix.map((version) => Number(version.split('.')[1])))
+    const head = floorMajor === '0' ? '0' : String(Number(floorMajor) + 1)
     const ceilings: string[] = []
-    for (let minor = Number(floorMinor) + 1; minor <= claimedMax; minor += 1) {
-      const head = floorMajor === '0' ? '0' : String(Number(floorMajor) + 1)
-      ceilings.push(`${head}.${minor}.0-0`, `${head}.${minor}.1-0`)
+    for (let minor = Number(floorMinor) + 1; minor <= claimedMax + 1; minor += 1) {
+      ceilings.push(`${head}.${minor}.0-0`)
+      // `.1-0` admits the whole `minor` patch line, so it is only sound for a
+      // minor the matrix actually claims; the extra `.0-0` form one minor above
+      // reserves the next line without claiming any of its releases.
+      if (minor <= claimedMax) ceilings.push(`${head}.${minor}.1-0`)
     }
     const declared = pkg.engines?.dsh
     const parsed = /^>=(\d+\.\d+\.\d+)(?:-[0-9A-Za-z.-]+)? <(\d+\.\d+\.\d+-0)$/.exec(declared ?? '')
     expect(parsed, `engines.dsh must bound the peer tuple, found ${String(declared)}`).not.toBeNull()
     expect(parsed?.[1]).toBe(tuple)
-    expect(ceilings, `the ceiling must span the floor's next minor through the matrix's highest line, found ${String(parsed?.[2])}`).toContain(parsed?.[2])
+    expect(ceilings, `the ceiling must span the floor's next minor through one minor above the matrix's highest line, found ${String(parsed?.[2])}`).toContain(parsed?.[2])
     const bound = /^>=(\d+\.\d+\.\d+)(?:-[0-9A-Za-z.-]+)? <(\d+)\.(\d+)\.(\d+)-0$/.exec(declared ?? '')
     for (const version of matrix) {
       const v = /^(\d+)\.(\d+)\.(\d+)/.exec(version)
